@@ -1,0 +1,44 @@
+{% extends 'print/base_print.html' %}
+
+{% block title %}Paiements - RestoPilot{% endblock %}
+{% block header_subtitle %}Liste des Paiements{% endblock %}
+
+{% block content %}
+<div class="meta-info">
+    <span><strong>Période:</strong> {% if date_from %}{{ date_from }} - {{ date_to }}{% else %}Toutes{% endif %}</span>
+    <span><strong>Total:</strong> {{ total_paiements }} GNF</span>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Commande</th>
+            <th>Table</th>
+            <th>Validé par</th>
+            <th class="text-right">Montant</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for paiement in paiements %}
+        <tr>
+            <td>{{ paiement.date_paiement|date:"d/m/Y H:i" }}</td>
+            <td>#{{ paiement.commande.id }}</td>
+            <td>{{ paiement.commande.table.numero_table }}</td>
+            <td>{{ paiement.valide_par.username }}</td>
+            <td class="text-right amount-positive">+{{ paiement.montant }} GNF</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center">Aucun paiement</td>
+        </tr>
+        {% endfor %}
+        {% if paiements %}
+        <tr class="total-row">
+            <td colspan="4"><strong>TOTAL</strong></td>
+            <td class="text-right amount-positive"><strong>+{{ total_paiements }} GNF</strong></td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}

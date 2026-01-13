@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RestoPilot - Impression{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+            background: #fff;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #7C3AED;
+        }
+        .header h1 {
+            color: #7C3AED;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .header .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f8f8;
+            border-radius: 5px;
+        }
+        .meta-info span {
+            font-size: 11px;
+            color: #666;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            background: #7C3AED;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .total-row {
+            font-weight: bold;
+            background: #f0e6ff !important;
+        }
+        .total-row td {
+            border-top: 2px solid #7C3AED;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .amount-positive {
+            color: #16a34a;
+        }
+        .amount-negative {
+            color: #dc2626;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+        }
+        .print-actions {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f0e6ff;
+            border-radius: 8px;
+        }
+        .print-actions button {
+            background: #7C3AED;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        .print-actions button:hover {
+            background: #6d28d9;
+        }
+        .print-actions .btn-secondary {
+            background: #64748b;
+        }
+        @media print {
+            .print-actions {
+                display: none !important;
+            }
+            body {
+                font-size: 10px;
+            }
+            .container {
+                padding: 10px;
+            }
+        }
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <div class="print-actions">
+            <button onclick="window.print()"><i class="fas fa-print"></i> Imprimer</button>
+            <button class="btn-secondary" onclick="window.history.back()">Retour</button>
+        </div>
+        
+        <div class="header">
+            <h1>RestoPilot</h1>
+            <p class="subtitle">{% block header_subtitle %}Document{% endblock %}</p>
+        </div>
+        
+        {% block content %}{% endblock %}
+        
+        <div class="footer">
+            <p>Document généré le {% now "d/m/Y à H:i" %} - RestoPilot</p>
+        </div>
+    </div>
+</body>
+</html>

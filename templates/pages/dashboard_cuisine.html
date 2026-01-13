@@ -1,0 +1,369 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-3 sm:px-6 py-4 sm:py-6 mx-auto">
+
+  {% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+    <div class="p-4 mb-2 text-sm rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% elif message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- KPI Cards Row -->
+  <div class="flex flex-wrap -mx-3">
+    <!-- KPI 1: Commandes en attente -->
+    <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">En attente</p>
+                <h5 class="mb-0 font-bold text-slate-700">
+                  {{ commandes_en_attente }}
+                  <span class="leading-normal text-sm font-weight-bolder text-orange-500">commandes</span>
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-orange-500 to-yellow-400">
+                <i class="fas fa-clock text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 2: Servies aujourd'hui -->
+    <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">Servies aujourd'hui</p>
+                <h5 class="mb-0 font-bold text-green-600">
+                  {{ commandes_servies_today }}
+                  <span class="leading-normal text-sm font-weight-bolder text-green-500">commandes</span>
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-green-600 to-lime-400">
+                <i class="fas fa-check text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 3: Payées aujourd'hui -->
+    <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">Payées aujourd'hui</p>
+                <h5 class="mb-0 font-bold text-slate-700">
+                  {{ commandes_payees_today }}
+                  <span class="leading-normal text-sm font-weight-bolder text-purple-500">commandes</span>
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-purple-700 to-pink-500">
+                <i class="fas fa-coins text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 4: Temps max attente -->
+    <div class="w-full max-w-full px-3 sm:w-1/2 sm:flex-none xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">Temps max attente</p>
+                <h5 class="mb-0 font-bold {% if temps_attente_max > 30 %}text-red-600{% elif temps_attente_max > 15 %}text-orange-500{% else %}text-slate-700{% endif %}">
+                  {{ temps_attente_max }} min
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg {% if temps_attente_max > 30 %}bg-gradient-to-tl from-red-600 to-rose-400{% elif temps_attente_max > 15 %}bg-gradient-to-tl from-orange-500 to-yellow-400{% else %}bg-gradient-to-tl from-slate-600 to-slate-300{% endif %}">
+                <i class="fas fa-stopwatch text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="flex flex-wrap mt-6 -mx-3 items-stretch">
+    <!-- Chart: Commandes par statut -->
+    <div class="w-full px-3 mb-6 lg:mb-0 lg:w-7/12 lg:flex-none flex">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border w-full">
+        <div class="flex-auto p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h6 class="mb-0 font-bold text-slate-700"><i class="fas fa-chart-line mr-2 text-purple-500"></i> Commandes par statut (7 jours)</h6>
+          </div>
+          <div class="relative flex-1 min-h-[280px]">
+            <canvas id="chart-commandes"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="w-full max-w-full px-3 lg:w-5/12 lg:flex-none flex">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border w-full">
+        <div class="flex-auto p-4">
+          <div class="flex items-center justify-between mb-4">
+            <h6 class="mb-0 font-bold text-slate-700"><i class="fas fa-bolt mr-2 text-yellow-500"></i> Actions rapides</h6>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="{% url 'cuisine_plats' %}" class="flex items-center p-4 rounded-xl bg-gradient-to-tl from-orange-500 to-yellow-400 text-white hover:scale-102 transition-all shadow-soft-md" style="background: linear-gradient(310deg, #f97316, #fbbf24);">
+              <div class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mr-3">
+                <i class="fas fa-utensils text-lg text-white"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">Module Cuisine</p>
+                <p class="text-xs opacity-80">Voir les commandes</p>
+              </div>
+            </a>
+            <div class="flex items-center p-4 rounded-xl bg-white border border-gray-200 text-slate-700">
+              <div class="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center mr-3">
+                <i class="fas fa-fire text-orange-600"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">{{ commandes_en_attente }} en attente</p>
+                <p class="text-xs text-slate-400">À préparer</p>
+              </div>
+            </div>
+            <div class="flex items-center p-4 rounded-xl bg-white border border-gray-200 text-slate-700">
+              <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center mr-3">
+                <i class="fas fa-check-circle text-green-600"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">{{ commandes_servies_today }} servies</p>
+                <p class="text-xs text-slate-400">Aujourd'hui</p>
+              </div>
+            </div>
+            <div class="flex items-center p-4 rounded-xl bg-white border border-gray-200 text-slate-700">
+              <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center mr-3">
+                <i class="fas fa-chart-pie text-purple-600"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">Performance</p>
+                <p class="text-xs text-slate-400">Temps moyen: ~{{ temps_attente_max|default:0 }} min</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commandes à préparer -->
+  <div class="flex flex-wrap mt-6 -mx-3">
+    <div class="flex-none w-full max-w-full px-3">
+      <div class="relative flex flex-col min-w-0 break-words bg-white border-0 border-transparent border-solid shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="p-6 pb-0 mb-0 bg-white border-b-0 border-b-solid rounded-t-2xl border-b-transparent flex justify-between items-center">
+          <h6 class="text-slate-700"><i class="fas fa-fire mr-2 text-orange-500"></i> Commandes à préparer</h6>
+          <a href="{% url 'cuisine_plats' %}" class="px-4 py-2 text-xs font-bold text-white bg-gradient-to-tl from-orange-500 to-yellow-400 rounded-lg shadow-soft-md hover:scale-102 transition-all">
+            <i class="fas fa-external-link-alt mr-1"></i> Module Cuisine
+          </a>
+        </div>
+        <div class="flex-auto p-6">
+          {% if commandes_a_preparer %}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for cmd in commandes_a_preparer %}
+            <div class="border-2 rounded-xl p-4 shadow-soft-md bg-gradient-to-br from-orange-50 to-white border-orange-200">
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <span class="text-lg font-bold text-slate-700">Cmd #{{ cmd.id }}</span>
+                  <p class="text-sm text-slate-500">{{ cmd.table.numero_table }}</p>
+                </div>
+                <span class="bg-gradient-to-tl from-orange-500 to-yellow-400 px-3 py-1 text-xs rounded-lg font-bold uppercase text-white">
+                  En attente
+                </span>
+              </div>
+              
+              <div class="border-t border-orange-100 pt-3 mb-3">
+                <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Articles</p>
+                <ul class="space-y-1 max-h-32 overflow-y-auto">
+                  {% for item in cmd.items_list %}
+                  <li class="flex justify-between text-sm bg-white rounded px-2 py-1">
+                    <span class="text-slate-700 font-medium">{{ item.plat.nom }}</span>
+                    <span class="font-bold text-orange-600">x{{ item.quantite }}</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <div class="flex justify-between items-center border-t border-orange-100 pt-3">
+                <div>
+                  <span class="text-xs text-slate-400">Reçue</span>
+                  <p class="text-sm font-semibold text-slate-600">{{ cmd.date_commande|date:"H:i" }}</p>
+                </div>
+                <form method="post" action="{% url 'cuisine_mark_served' cmd.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-gradient-to-tl from-green-600 to-lime-400 rounded-lg shadow-soft-md hover:scale-102 transition-all">
+                    <i class="fas fa-check mr-1"></i> Servie
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-12 text-slate-400">
+            <i class="fas fa-check-circle text-6xl mb-4 text-green-400"></i>
+            <p class="text-lg font-semibold">Aucune commande en attente</p>
+            <p class="text-sm">Toutes les commandes ont été préparées.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dernières commandes servies -->
+  <div class="flex flex-wrap mt-6 -mx-3">
+    <div class="flex-none w-full max-w-full px-3">
+      <div class="relative flex flex-col min-w-0 break-words bg-white border-0 border-transparent border-solid shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="p-6 pb-0 mb-0 bg-white border-b-0 border-b-solid rounded-t-2xl border-b-transparent">
+          <h6 class="text-slate-700"><i class="fas fa-history mr-2 text-green-500"></i> Dernières commandes servies</h6>
+        </div>
+        <div class="flex-auto px-0 pt-0 pb-2">
+          <div class="p-0 overflow-x-auto">
+            <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+              <thead class="align-bottom">
+                <tr>
+                  <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Commande</th>
+                  <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Table</th>
+                  <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Date</th>
+                  <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cmd in commandes_servies_recentes %}
+                <tr>
+                  <td class="p-2 px-6 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                    <span class="text-sm font-semibold text-slate-700">#{{ cmd.id }}</span>
+                  </td>
+                  <td class="p-2 px-6 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                    <span class="text-sm text-slate-600">{{ cmd.table.numero_table }}</span>
+                  </td>
+                  <td class="p-2 px-6 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                    <span class="text-sm text-slate-500">{{ cmd.date_commande|date:"d/m/Y H:i" }}</span>
+                  </td>
+                  <td class="p-2 px-6 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                    {% if cmd.statut == 'SERVIE' %}
+                    <span class="bg-gradient-to-tl from-green-600 to-lime-400 px-3 text-xs rounded-lg py-1.5 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none text-white">Servie</span>
+                    {% elif cmd.statut == 'PAYEE' %}
+                    <span class="bg-gradient-to-tl from-purple-700 to-pink-500 px-3 text-xs rounded-lg py-1.5 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none text-white">Payée</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="4" class="p-6 text-center text-slate-400">
+                    <i class="fas fa-utensils text-3xl mb-2"></i>
+                    <p>Aucune commande servie récemment</p>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Chart Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var labels = {{ chart_labels|safe }};
+  var cmdAttenteData = {{ chart_cmd_attente|safe }};
+  var cmdServieData = {{ chart_cmd_servie|safe }};
+  var cmdPayeeData = {{ chart_cmd_payee|safe }};
+
+  var ctx = document.getElementById("chart-commandes");
+  if (ctx) {
+    new Chart(ctx.getContext("2d"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "En attente",
+            tension: 0.4,
+            borderWidth: 3,
+            pointRadius: 3,
+            borderColor: "#f97316",
+            backgroundColor: "rgba(249, 115, 22, 0.1)",
+            fill: true,
+            data: cmdAttenteData,
+          },
+          {
+            label: "Servies",
+            tension: 0.4,
+            borderWidth: 3,
+            pointRadius: 3,
+            borderColor: "#22c55e",
+            backgroundColor: "rgba(34, 197, 94, 0.1)",
+            fill: true,
+            data: cmdServieData,
+          },
+          {
+            label: "Payées",
+            tension: 0.4,
+            borderWidth: 3,
+            pointRadius: 3,
+            borderColor: "#8b5cf6",
+            backgroundColor: "rgba(139, 92, 246, 0.1)",
+            fill: true,
+            data: cmdPayeeData,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, position: 'bottom', labels: { usePointStyle: true, padding: 15 } },
+        },
+        scales: {
+          y: {
+            grid: { drawBorder: false, display: true, drawOnChartArea: true, drawTicks: false, borderDash: [5, 5] },
+            ticks: { display: true, padding: 10, color: "#b2b9bf", font: { size: 11, family: "Open Sans" } },
+          },
+          x: {
+            grid: { drawBorder: false, display: false },
+            ticks: { display: true, color: "#b2b9bf", padding: 10, font: { size: 11, family: "Open Sans" } },
+          },
+        },
+      },
+    });
+  }
+});
+</script>
+{% endblock content %}

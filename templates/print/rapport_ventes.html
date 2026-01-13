@@ -1,0 +1,41 @@
+{% extends 'print/base_print.html' %}
+
+{% block title %}Rapport des Ventes - RestoPilot{% endblock %}
+{% block header_subtitle %}Rapport des Ventes{% endblock %}
+
+{% block content %}
+<div class="meta-info">
+    <span><strong>Période:</strong> {{ date_from }} - {{ date_to }}</span>
+    <span><strong>Total:</strong> {{ total_ventes }} GNF</span>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th class="text-center">Nb Paiements</th>
+            <th class="text-right">Montant</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for jour in ventes_par_jour %}
+        <tr>
+            <td>{{ jour.date|date:"d/m/Y" }}</td>
+            <td class="text-center">{{ jour.count }}</td>
+            <td class="text-right amount-positive">+{{ jour.total }} GNF</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="text-center">Aucune vente sur cette période</td>
+        </tr>
+        {% endfor %}
+        {% if ventes_par_jour %}
+        <tr class="total-row">
+            <td><strong>TOTAL</strong></td>
+            <td class="text-center"><strong>{{ total_count }}</strong></td>
+            <td class="text-right amount-positive"><strong>+{{ total_ventes }} GNF</strong></td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}

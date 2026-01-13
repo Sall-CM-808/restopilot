@@ -1,0 +1,205 @@
+Contexte et objectifs
+Le présent cahier de charges décrit une application web de gestion de restaurant développée
+avec Django (frontend + backend), utilisant MySQL comme base de données et Tailwind CSS
+pour l’interface utilisateur.
+L’objectif principal est de :
+• Digitaliser la prise de commande via des tablettes installées sur chaque table
+• Centraliser la gestion des commandes
+• Suivre les paiements et la caisse
+• Gérer les dépenses du restaurant
+• Mettre en place une gestion des rôles (table, serveur, admin, comptable, cuisinier)
+Aucun paiement électronique n’est géré dans l’application : le paiement est effectué
+physiquement, puis validé dans le système.
+2. Acteurs et rôles
+Tous les acteurs sont des utilisateurs authentifiés, mais avec des droits différents.
+2.1 Rôles disponibles
+• Rtable (Table)
+• Rservent (Serveur / Servante)
+• Rcuisinier
+• Rcomptable
+• Radmin
+3. Authentification et sécurité
+3.1 Authentification
+• Login : identifiant unique (minimum 6 caractères alphanumériques)
+o Exemple : TABLE001, SERV123
+• Mot de passe :
+o Lettres
+o Chiffres
+o Caractères spéciaux
+Justification : les tables sont des utilisateurs à part entière, il est inutile d’utiliser un email.
+3.2 Règles de sécurité
+• Accès basé sur les rôles (RBAC)
+• Un utilisateur ne peut accéder qu’aux fonctionnalités autorisées par son rôle
+• Seul l’admin peut supprimer des données
+4. Fonctionnalités par rôle
+4.1 Table (Rtable)
+La tablette est associée à une table du restaurant.
+Fonctionnalités :
+• Connexion à l’application
+• Accès à la page d’accueil
+• Consultation de la liste des plats disponibles
+• Visualisation des plats (nom, prix unitaire, image)
+• Ajout de plats au panier
+o Quantité minimum : 1
+o Quantité maximum : 10
+• Modification de la quantité d’un plat dans le panier
+• Suppression d’un plat du panier
+• Consultation du panier :
+o Liste des plats ajoutés
+o Quantités
+o Montant total calculé automatiquement
+• Validation du panier → gatheration d’une commande
+Restrictions :
+• Une table ne voit que ses propres commandes
+• Aucune gestion de paiement
+4.2 Serveur / Servante (Rservent)
+Fonctionnalités :
+• Connexion
+• Visualisation de la liste des tables
+• Indication de l’état des tables :
+o Libre
+o Commande en attente
+o Commande servie
+o Commande payée
+• Consultation des commandes par table
+• Validation des commandes (plats servis)
+• Validation du paiement (statut : payé / non payé)
+Restrictions :
+• Ne peut pas supprimer une commande
+• Ne peut pas modifier les plats
+4.3 Cuisinier (Rcuisinier)
+Fonctionnalités :
+• Connexion
+• Gestion des plats :
+o Ajouter un plat
+o Modifier un plat
+o Activer / désactiver un plat
+• Gestion des informations :
+o Nom
+o Prix unitaire
+o Image
+Restrictions :
+• Ne peut pas supprimer un plat
+• Ne voit pas la caisse
+4.4 Comptable (Rcomptable)
+Fonctionnalités :
+• Connexion
+• Consultation de la liste des commandes
+• Consultation des paiements
+• Visualisation du solde de la caisse
+• Enregistrement des dépenses
+Gestion des dépenses :
+• Saisie :
+o Motif
+o Montant
+o Date
+• Règle :
+o Impossible d’enregistrer une dépense si le solde de la caisse est insuffisant
+Restrictions :
+• Ne peut pas valider une commande comme payée
+• Ne peut pas supprimer
+4.5 Administrateur (Radmin)
+Fonctionnalités :
+• Accès total à toutes les fonctionnalités
+• Gestion des utilisateurs
+• Gestion des tables
+• Gestion des commandes
+• Gestion de la caisse
+• Suppression de toute donnée
+5. Processus métier
+5.1 Prise de commande
+1. Le client arrive à une table
+2. Il se connecte via la tablette
+3. Il consulte la liste des plats
+4. Il ajoute des plats au panier avec des quantités
+5. Le total est calculé automatiquement
+6. Il valide le panier
+7. Une commande est créée avec :
+o Table
+o Plats
+o Quantités
+o Montant total
+o Statut : en attente
+5.2 Traitement de la commande
+1. Le serveur voit la table avec "commande en attente"
+2. Il consulte les plats
+3. Il sert les plats
+4. Il met à jour le statut
+5.3 Paiement
+1. Le client paie physiquement
+2. Le serveur valide la commande avec le statut payée
+3. Une ligne est créée dans la table Paiement
+4. Le solde de la caisse est automatiquement mis à jour
+5.4 Gestion de la caisse
+• La caisse possède un solde
+• À chaque paiement validé :
+o Le solde augmente
+• À chaque dépense validée :
+o Le solde diminue
+6. Modèle de données (tables principales)
+6.1 User
+• id
+• login
+• mot_de_passe
+• rôle
+• actif
+• date_creation
+6.2 TableRestaurant
+• id
+• numero_table
+• nombre_places
+• utilisateur (FK User)
+6.3 Plat
+• id
+• nom
+• prix_unitaire
+• image
+• disponible
+6.4 Panier
+• id
+• table
+• date_creation
+6.5 PanierItem
+• id
+• panier
+• plat
+• quantite
+• prix_unitaire
+6.6 Commande
+• id
+• table
+• montant_total
+• statut (en attente, servie, payée)
+• date_commande
+6.7 CommandeItem
+• id
+• commande
+• plat
+• quantite
+• prix_unitaire
+6.8 Paiement
+• id
+• commande
+• montant
+• date_paiement
+6.9 Caisse
+• id
+• solde_actuel
+6.10 Depense
+• id
+• motif
+• montant
+• date
+7. Contraintes techniques
+• Backend : Django
+• Frontend : Django Templates + Tailwind CSS
+• Base de données : MySQL
+• Architecture MVC / MTV
+• Sécurité : authentification obligatoire
+Bonus (+point et appréciation) :
+Tableau de bord , possibilité d’xporter les données en excel, possibilité d’imprimer des
+données au format pdf
+Avancé:
+Pour chaque jour a une date choisie, possibilité de mettre a jour automatiquement le solde de
+la caisse, et faisant la somme des payements – somme des dépenses puis l’envoyer a l’admin
+par email

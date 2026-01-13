@@ -1,0 +1,285 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-3 sm:px-6 py-4 sm:py-6 mx-auto">
+
+  {% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+    <div class="p-4 mb-2 text-sm rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% elif message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- KPI Cards Row -->
+  <div class="flex flex-wrap -mx-3">
+    <!-- KPI 1: Panier -->
+    <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">Mon panier</p>
+                <h5 class="mb-0 font-bold text-slate-700">
+                  {{ panier_total }} GNF
+                  {% if panier_count > 0 %}
+                  <span class="leading-normal text-sm font-weight-bolder text-green-500">({{ panier_count }} articles)</span>
+                  {% endif %}
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-purple-700 to-pink-500" style="background: linear-gradient(310deg, #7928ca, #ff0080);">
+                <i class="fas fa-shopping-cart text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 2: En attente -->
+    <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">En préparation</p>
+                <h5 class="mb-0 font-bold text-slate-700">
+                  {{ commandes_en_attente }}
+                  <span class="leading-normal text-sm font-weight-bolder text-orange-500">commandes</span>
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-orange-500 to-yellow-400" style="background: linear-gradient(310deg, #f97316, #fbbf24);">
+                <i class="fas fa-clock text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 3: Servies (à payer) -->
+    <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">À payer</p>
+                <h5 class="mb-0 font-bold text-green-600">
+                  {{ total_a_payer }} GNF
+                  <span class="leading-normal text-sm font-weight-bolder text-green-500">({{ commandes_servies_count }})</span>
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-green-600 to-lime-400" style="background: linear-gradient(310deg, #17ad37, #98ec2d);">
+                <i class="fas fa-hand-holding-usd text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 4: Payées -->
+    <div class="w-full max-w-full px-3 sm:w-1/2 sm:flex-none xl:w-1/4">
+      <div class="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="flex-auto p-4">
+          <div class="flex flex-row -mx-3">
+            <div class="flex-none w-2/3 max-w-full px-3">
+              <div>
+                <p class="mb-0 font-sans font-semibold leading-normal text-sm text-slate-400">Payées</p>
+                <h5 class="mb-0 font-bold text-slate-700">
+                  {{ commandes_payees_count }}
+                  <span class="leading-normal text-sm font-weight-bolder text-purple-500">commandes</span>
+                </h5>
+              </div>
+            </div>
+            <div class="px-3 text-right basis-1/3">
+              <div class="inline-block w-12 h-12 text-center rounded-lg bg-gradient-to-tl from-slate-600 to-slate-300" style="background: linear-gradient(310deg, #627594, #a8b8d8);">
+                <i class="fas fa-check-circle text-lg relative top-3.5 text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Row -->
+  <div class="flex flex-wrap mt-6 -mx-3">
+    <!-- Catalogue Plats -->
+    <div class="w-full px-3 mb-6 lg:mb-0 lg:w-8/12 lg:flex-none">
+      <div class="relative flex flex-col min-w-0 break-words bg-white border-0 shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="p-6 pb-0 mb-0 bg-white border-b-0 rounded-t-2xl">
+          <h6 class="mb-0 font-bold text-slate-700">
+            <i class="fas fa-utensils mr-2 text-purple-500"></i> Menu - Plats disponibles
+          </h6>
+        </div>
+        <div class="flex-auto p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {% for plat in plats %}
+            <div class="relative flex flex-col min-w-0 break-words bg-gray-50 border border-gray-200 shadow-soft-md rounded-xl overflow-hidden">
+              {% if plat.image %}
+              <img src="{{ plat.image.url }}" alt="{{ plat.nom }}" class="w-full h-28 object-cover">
+              {% else %}
+              <div class="w-full h-28 bg-gradient-to-tl from-purple-700 to-pink-500 flex items-center justify-center" style="background: linear-gradient(310deg, #7928ca, #ff0080);">
+                <i class="fas fa-utensils text-3xl text-white"></i>
+              </div>
+              {% endif %}
+              <div class="p-4">
+                <h6 class="mb-1 text-sm font-bold text-slate-700">{{ plat.nom }}</h6>
+                <p class="mb-3 text-lg font-semibold text-purple-600">{{ plat.prix_unitaire }} GNF</p>
+                <form method="post" action="{% url 'tablet_add_to_cart' plat.id %}">
+                  {% csrf_token %}
+                  <div class="flex items-center gap-2">
+                    <select name="quantite" class="flex-1 px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                      {% for i in "12345678910"|make_list %}
+                      <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-tl from-purple-700 to-pink-500 rounded-lg shadow-soft-md hover:scale-102 transition-all" style="background: linear-gradient(310deg, #7928ca, #ff0080);">
+                      <i class="fas fa-plus text-white"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-12 text-slate-400">
+              <i class="fas fa-utensils text-5xl mb-3"></i>
+              <p class="text-lg font-semibold">Aucun plat disponible</p>
+              <p class="text-sm">Le menu sera bientôt mis à jour.</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: Panier + Commandes -->
+    <div class="w-full max-w-full px-3 lg:w-4/12 lg:flex-none">
+      <!-- Panier -->
+      <div class="relative flex flex-col min-w-0 mb-6 break-words bg-white border-0 shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="p-4 pb-0 mb-0 bg-white border-b-0 rounded-t-2xl flex justify-between items-center">
+          <h6 class="mb-0 font-bold text-slate-700">
+            <i class="fas fa-shopping-cart mr-2 text-green-500"></i> Mon panier
+          </h6>
+          {% if panier and panier.items.count > 0 %}
+          <span class="px-2.5 py-1 text-xs font-bold text-white bg-green-500 rounded-full">{{ panier.items.count }}</span>
+          {% endif %}
+        </div>
+        <div class="flex-auto p-4">
+          {% if panier and panier.items.count > 0 %}
+          <ul class="flex flex-col pl-0 mb-3 rounded-lg max-h-48 overflow-y-auto">
+            {% for item in panier.items.all %}
+            <li class="relative flex justify-between items-center py-2 px-0 border-b border-gray-100 last:border-0">
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-slate-700">{{ item.plat.nom }}</span>
+                <span class="text-xs text-slate-400">{{ item.prix_unitaire }} x {{ item.quantite }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-purple-600">{{ item.sous_total }} GNF</span>
+                <form method="post" action="{% url 'tablet_remove_from_cart' item.id %}" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="p-1 text-red-400 hover:text-red-600 transition-colors">
+                    <i class="fas fa-times text-xs"></i>
+                  </button>
+                </form>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          <div class="flex justify-between items-center py-3 border-t-2 border-gray-200">
+            <span class="text-base font-bold text-slate-700">Total</span>
+            <span class="text-lg font-bold text-purple-600">{{ panier_total }} GNF</span>
+          </div>
+          <form method="post" action="{% url 'tablet_validate_cart' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full mt-3 px-4 py-2.5 text-sm font-bold text-white rounded-lg shadow-soft-md hover:scale-102 transition-all" style="background: linear-gradient(310deg, #17ad37, #98ec2d);">
+              <i class="fas fa-check mr-2 text-white"></i> Commander
+            </button>
+          </form>
+          {% else %}
+          <div class="text-center py-6 text-slate-400">
+            <i class="fas fa-shopping-cart text-3xl mb-2 opacity-50"></i>
+            <p class="text-sm">Panier vide</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Mes Commandes -->
+      <div class="relative flex flex-col min-w-0 break-words bg-white border-0 shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="p-4 pb-0 mb-0 bg-white border-b-0 rounded-t-2xl">
+          <h6 class="mb-0 font-bold text-slate-700">
+            <i class="fas fa-receipt mr-2 text-orange-500"></i> Mes commandes
+          </h6>
+        </div>
+        <div class="flex-auto p-4">
+          {% if commandes %}
+          <div class="flex flex-col gap-3 max-h-96 overflow-y-auto">
+            {% for commande in commandes %}
+            <div class="border rounded-xl p-3 {% if commande.statut == 'EN_ATTENTE' %}border-yellow-200 bg-yellow-50{% elif commande.statut == 'SERVIE' %}border-green-200 bg-green-50{% else %}border-gray-200 bg-gray-50{% endif %}">
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <span class="text-sm font-bold text-slate-700">#{{ commande.id }}</span>
+                  <p class="text-xs text-slate-400">{{ commande.date_commande|date:"d/m H:i" }}</p>
+                </div>
+                <span class="px-2 py-1 text-xs font-bold rounded-lg
+                  {% if commande.statut == 'EN_ATTENTE' %}bg-yellow-200 text-yellow-800
+                  {% elif commande.statut == 'SERVIE' %}bg-green-200 text-green-800
+                  {% else %}bg-slate-200 text-slate-600{% endif %}">
+                  {% if commande.statut == 'EN_ATTENTE' %}En cuisine
+                  {% elif commande.statut == 'SERVIE' %}Servie
+                  {% else %}Payée{% endif %}
+                </span>
+              </div>
+              
+              <!-- Items de la commande -->
+              <ul class="text-xs text-slate-500 mb-2 pl-2 border-l-2 border-slate-200">
+                {% for item in commande.items_list %}
+                <li>{{ item.plat.nom }} x{{ item.quantite }}</li>
+                {% endfor %}
+              </ul>
+              
+              <div class="flex justify-between items-center pt-2 border-t border-gray-200">
+                <span class="text-sm font-bold text-slate-700">{{ commande.montant_total }} GNF</span>
+                {% if commande.statut == 'SERVIE' %}
+                <form method="post" action="{% url 'tablet_pay_commande' commande.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="px-3 py-1.5 text-xs font-bold text-white rounded-lg shadow-soft-md hover:scale-102 transition-all" style="background: linear-gradient(310deg, #17ad37, #98ec2d);">
+                    <i class="fas fa-credit-card mr-1 text-white"></i> Payer
+                  </button>
+                </form>
+                {% elif commande.statut == 'EN_ATTENTE' %}
+                <span class="text-xs text-yellow-600"><i class="fas fa-spinner fa-spin mr-1"></i> En cours...</span>
+                {% else %}
+                <span class="text-xs text-slate-400"><i class="fas fa-check mr-1"></i> Réglée</span>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-8 text-slate-400">
+            <i class="fas fa-receipt text-3xl mb-2 opacity-50"></i>
+            <p class="text-sm">Aucune commande</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock content %}

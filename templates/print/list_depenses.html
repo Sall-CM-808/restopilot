@@ -1,0 +1,42 @@
+{% extends 'print/base_print.html' %}
+
+{% block title %}Dépenses - RestoPilot{% endblock %}
+{% block header_subtitle %}Liste des Dépenses{% endblock %}
+
+{% block content %}
+<div class="meta-info">
+    <span><strong>Période:</strong> {% if date_from %}{{ date_from }} - {{ date_to }}{% else %}Toutes{% endif %}</span>
+    <span><strong>Total:</strong> {{ total_depenses }} GNF</span>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Motif</th>
+            <th>Créé par</th>
+            <th class="text-right">Montant</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for depense in depenses %}
+        <tr>
+            <td>{{ depense.date|date:"d/m/Y" }}</td>
+            <td>{{ depense.motif }}</td>
+            <td>{{ depense.cree_par.username }}</td>
+            <td class="text-right amount-negative">-{{ depense.montant }} GNF</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="text-center">Aucune dépense</td>
+        </tr>
+        {% endfor %}
+        {% if depenses %}
+        <tr class="total-row">
+            <td colspan="3"><strong>TOTAL</strong></td>
+            <td class="text-right amount-negative"><strong>-{{ total_depenses }} GNF</strong></td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}

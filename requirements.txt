@@ -2,6 +2,11 @@ django
 gunicorn
 python-dotenv
 whitenoise
+pillow
+weasyprint
+openpyxl
+reportlab
+dj-database-url
+psycopg2-binary
 
-# psycopg2-binary
 # mysqlclient

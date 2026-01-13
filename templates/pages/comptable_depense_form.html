@@ -1,0 +1,70 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="w-full px-6 py-6 mx-auto">
+  
+  {% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+    <div class="p-4 mb-2 text-sm rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% elif message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="flex flex-wrap -mx-3">
+    <div class="flex-none w-full max-w-full px-3 lg:w-6/12 mx-auto">
+      <div class="relative flex flex-col min-w-0 mb-6 break-words bg-white border-0 border-transparent border-solid shadow-soft-xl rounded-2xl bg-clip-border">
+        <div class="p-6 pb-0 mb-0 bg-white border-b-0 border-b-solid rounded-t-2xl border-b-transparent">
+          <div class="flex items-center justify-between">
+            <h6 class="text-slate-700"><i class="fas fa-receipt mr-2 text-red-500"></i> {{ title }}</h6>
+            <a href="{% url 'billing' %}" class="text-sm text-slate-500 hover:text-purple-600">
+              <i class="fas fa-arrow-left mr-1"></i> Retour
+            </a>
+          </div>
+        </div>
+        <div class="flex-auto p-6">
+          <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-4">
+              <label for="id_motif" class="block mb-2 text-sm font-medium text-slate-700">Motif</label>
+              {{ form.motif }}
+              {% if form.motif.errors %}
+              <p class="mt-1 text-xs text-red-500">{{ form.motif.errors.0 }}</p>
+              {% endif %}
+            </div>
+
+            <div class="mb-4">
+              <label for="id_montant" class="block mb-2 text-sm font-medium text-slate-700">Montant (GNF)</label>
+              {{ form.montant }}
+              {% if form.montant.errors %}
+              <p class="mt-1 text-xs text-red-500">{{ form.montant.errors.0 }}</p>
+              {% endif %}
+            </div>
+
+            <div class="mb-6">
+              <label for="id_date" class="block mb-2 text-sm font-medium text-slate-700">Date</label>
+              {{ form.date }}
+              {% if form.date.errors %}
+              <p class="mt-1 text-xs text-red-500">{{ form.date.errors.0 }}</p>
+              {% endif %}
+            </div>
+
+            <div class="flex gap-3">
+              <button type="submit" class="px-6 py-3 text-sm font-bold text-white bg-gradient-to-tl from-red-600 to-rose-400 rounded-lg shadow-soft-md hover:scale-102 transition-all">
+                <i class="fas fa-save mr-1"></i> Enregistrer
+              </button>
+              <a href="{% url 'billing' %}" class="px-6 py-3 text-sm font-bold text-slate-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all">
+                Annuler
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
